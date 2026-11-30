@@ -11,6 +11,12 @@ Texture::Texture(const std::string& filepath)
 
     // Reads the image from a file and stores it in m_LocalBuffer
     m_LocalBuffer = stbi_load(filepath.c_str(), &m_Width, &m_Height, &m_Components, 4);
+    if (!m_LocalBuffer)
+    {
+        // Paths are relative to the working directory, so run the program from inside "bin"
+        std::cout << "Error: failed to load texture '" << filepath << "': " << stbi_failure_reason() << std::endl;
+        return;
+    }
 
     // Generates an OpenGL texture object
     GLCall(glGenTextures(1, &m_RendererID));
@@ -19,8 +25,8 @@ Texture::Texture(const std::string& filepath)
     GLCall(glBindTexture(GL_TEXTURE_2D, m_RendererID));
 
     // Configures the type of algorithm that is used to make the image smaller or bigger
-    GLCall(glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST_MIPMAP_LINEAR));
-    GLCall(glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST));
+    GLCall(glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST_MIPMAP_LINEAR));
+    GLCall(glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST));
 
     // Configures the way the texture repeats (if it does at all)
     GLCall(glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT));
@@ -35,11 +41,9 @@ Texture::Texture(const std::string& filepath)
     // Unbinds the OpenGL Texture object so that it can't accidentally be modified
     GLCall(glBindTexture(GL_TEXTURE_2D, 0));
 
-    if (m_LocalBuffer)
-    {
-        // Deletes the image data as it is already in the OpenGL Texture object
-        stbi_image_free(m_LocalBuffer);
-    }
+    // Deletes the image data as it is already in the OpenGL Texture object
+    stbi_image_free(m_LocalBuffer);
+    m_LocalBuffer = nullptr;
 }
 
 Texture::~Texture()

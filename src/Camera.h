@@ -47,7 +47,7 @@ class Camera
             : m_Width(width), m_Height(height) {};
 
         // Update Projection matrix for Orthographic mode
-        void SetOrthographic(float near, float far);
+        void SetOrthographic(float nearPlane, float farPlane);
 
         // Handle camera inputs
         void EnableInputs(GLFWwindow* window);

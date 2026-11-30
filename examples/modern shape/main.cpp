@@ -40,7 +40,12 @@ int main(int argc, char* argv[])
     glfwMakeContextCurrent(window);
 
     /* Load GLAD so it configures OpenGL */
-    gladLoadGL();
+    if (!gladLoadGL())
+    {
+        std::cout << "Error: failed to load OpenGL functions with GLAD" << std::endl;
+        glfwTerminate();
+        return -1;
+    }
 
     /* Control frame rate */
     glfwSwapInterval(1);

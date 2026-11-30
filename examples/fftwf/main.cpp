@@ -1,10 +1,13 @@
 // [Modified] Source - https://stackoverflow.com/questions/5685765/computing-fft-and-ifft-with-fftw-library-c
+// Requires FFTW to be enabled when compiling: make ENABLE_FFTW=true (see the README)
 
 #include <stdio.h>
 #include <math.h>
 #include <fftw3/fftw3.h>
 
+#ifndef M_PI
 #define M_PI 3.14159265358979323846
+#endif
 #define N 16   /* or whatever size you want */
 
 int main(int argc, char* argv[])
