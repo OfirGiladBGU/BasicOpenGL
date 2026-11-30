@@ -18,8 +18,9 @@
 const unsigned int width = 800;
 const unsigned int height = 800;
 // const float FOVdegree = 45.0f;  // Field Of View Angle
-const float near = 0.1f;
-const float far = 100.0f;
+// Named nearPlane/farPlane because <windows.h> defines "near" and "far" as macros
+const float nearPlane = 0.1f;
+const float farPlane = 100.0f;
 
 /* Shape vertices coordinates with positions, colors, and corrected texCoords */
 float vertices[] = {
@@ -63,7 +64,12 @@ int main(int argc, char* argv[])
     glfwMakeContextCurrent(window);
 
     /* Load GLAD so it configures OpenGL */
-    gladLoadGL();
+    if (!gladLoadGL())
+    {
+        std::cout << "Error: failed to load OpenGL functions with GLAD" << std::endl;
+        glfwTerminate();
+        return -1;
+    }
 
     /* Control frame rate */
     glfwSwapInterval(1);
@@ -107,13 +113,13 @@ int main(int argc, char* argv[])
 
         /* Create camera */
         Camera camera(width, height);
-        camera.SetOrthographic(near, far);
+        camera.SetOrthographic(nearPlane, farPlane);
         camera.EnableInputs(window);
 
         /* Loop until the user closes the window */
         while (!glfwWindowShouldClose(window))
         {
-            /* Set white background color */
+            /* Set black background color */
             GLCall(glClearColor(0.0f, 0.0f, 0.0f, 1.0f));
 
             /* Render here */

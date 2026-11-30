@@ -37,8 +37,9 @@ ShaderProgramSource Shader::ParseShader(const std::string& filepath)
                 type = ShaderType::FRAGMENT;
             }
         }
-        else 
+        else if (type != ShaderType::NONE)
         {
+            // Lines before the first "#shader" marker don't belong to any shader, so they are skipped
             ss[(int)type] << line << '\n';
         }
     }
@@ -48,7 +49,8 @@ ShaderProgramSource Shader::ParseShader(const std::string& filepath)
 
 unsigned int Shader::CompileShader(unsigned int type, const std::string& source)
 {
-    GLCall(unsigned int id = glCreateShader(type));
+    unsigned int id;
+    GLCall(id = glCreateShader(type));
     const char* src = source.c_str();
     GLCall(glShaderSource(id, 1, &src, nullptr));
     GLCall(glCompileShader(id));
@@ -72,7 +74,8 @@ unsigned int Shader::CompileShader(unsigned int type, const std::string& source)
 
 unsigned int Shader::CreateShader(const std::string& vertexShader, const std::string& fragmentShader)
 {
-    GLCall(int program = glCreateProgram());
+    int program;
+    GLCall(program = glCreateProgram());
     unsigned int vs = CompileShader(GL_VERTEX_SHADER, vertexShader);
     unsigned int fs = CompileShader(GL_FRAGMENT_SHADER, fragmentShader);
 
@@ -124,7 +127,8 @@ int Shader::GetUniformLocation(const std::string& name)
         return m_UniformLocationCache[name];
     }
 
-    GLCall(int location = glGetUniformLocation(m_RendererID, name.c_str()));
+    int location;
+    GLCall(location = glGetUniformLocation(m_RendererID, name.c_str()));
     if (location == -1)
     {
         std::cout << "Warning: uniform '" << name << "' doesn't exist!" << std::endl;

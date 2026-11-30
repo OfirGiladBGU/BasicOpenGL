@@ -41,6 +41,57 @@
    ```
 
 
+### For Windows (Enabling FFTW - Fastest Fourier Transform in the West):
+
+FFTW for Windows is already included under the folder `lib/windows` (the `libfftw3` files), so there is nothing to install. \
+FFTW is disabled by default, see [How to compile with FFTW](#how-to-compile-with-fftw) to enable it.
+
+**Note:** In case that `make` fails to link with the `libfftw3` files, use one of the following options:
+
+#### Option 1 (Link directly with the `.dll` files):
+
+1. Delete the files with the `.lib` extension that contain the name: `libfftw3`. \
+   The MinGW linker (`g++`) can link directly with the `.dll` files in the same folder.
+
+#### Option 2 (Create the import libraries with `dlltool`):
+
+1. Navigate with the CMD to the path `lib/windows` and run the following commands (`dlltool` is installed with the MinGW compilers):
+   ```
+   dlltool -d libfftw3-3.def -D libfftw3-3.dll -l libfftw3-3.dll.a
+   dlltool -d libfftw3f-3.def -D libfftw3f-3.dll -l libfftw3f-3.dll.a
+   ```
+
+#### Option 3 (Create the import libraries with `Visual Studio`):
+
+1. Delete the files with the `.lib` extension that contain the name: `libfftw3`.
+
+2. Make sure that the command `lib` in the CMD is working. \
+   If not, add to your computer Environment Variables, under `System variables > Path`, the following path: \
+   Option 1:
+   ```
+   C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Tools\MSVC\14.44.35207\bin\Hostx64\x64
+   ```
+   Option 2:
+   ```
+   C:\Program Files (x86)\Microsoft Visual Studio\2022\Community\VC\Tools\MSVC\14.44.35207\bin\Hostx64\x64
+   ```
+   **Note:**
+   - The path may differ a bit based on the installed Visual Studio Version.
+   - See the following link for help: \
+   https://stackoverflow.com/questions/5343932/lib-exe-visual-studio-generating-lib-files-from-dlls-and-def-files
+
+3. Navigate with the CMD to the path `lib/windows` and run the following commands on the CMD:
+   ```
+   lib /def:libfftw3-3.def
+   lib /def:libfftw3f-3.def
+   ```
+   **Note:**
+   - In some cases the machine type needs to be set explicitly, for example: `lib /machine:x64 /def:libfftw3-3.def`
+   - These commands also create files with the `.exp` extension, which are not needed and can be deleted.
+   - See the FFTW guide for Windows for more details: \
+   https://www.fftw.org/install/windows.html
+
+
 ### For MacOS (make `+` C/C++ compilers):
 
 1. Install `Xcode Command Line Tools` using the following command on the Terminal:
@@ -55,6 +106,20 @@
    ```
    brew install glfw
    ```
+
+
+### For MacOS (Enabling FFTW - Fastest Fourier Transform in the West):
+
+1. Install `brew` from the following website: \
+   https://brew.sh/
+
+2. Install `fftw` using the following command on the Terminal:
+   ```
+   brew install fftw
+   ```
+
+3. Enable FFTW when compiling, see [How to compile with FFTW](#how-to-compile-with-fftw). \
+   The Makefile finds the `brew` libraries automatically (including `/opt/homebrew` on Apple Silicon).
 
 
 ## For Linux (make `+` C/C++ compilers):
@@ -73,6 +138,17 @@
    ```
    sudo apt install libgl-dev libglfw3-dev libxi-dev
    ```
+
+
+### For Linux (Enabling FFTW - Fastest Fourier Transform in the West):
+
+1. Install `fftw` using the following command on the Terminal:
+   ```
+   sudo apt install libfftw3-dev
+   sudo apt install libfftw3-single3
+   ```
+
+2. Enable FFTW when compiling, see [How to compile with FFTW](#how-to-compile-with-fftw).
 
 
 ## How to compile and run the OpenGL Engine using the Makefile:
@@ -94,6 +170,30 @@
    cd bin
    ./main
    ```
+
+   **Note:** Run the program from inside the `bin` folder, since the shaders and textures are loaded from `res` relative to it.
+
+5. (Optional) To delete the compiled files and build again from scratch, run the following command:
+   ```
+   make clean
+   ```
+
+
+### How to compile with FFTW:
+
+FFTW is disabled by default. To enable it, do one of the following:
+
+- Change the following line at the top of the [Makefile](Makefile) from `false` to `true`:
+  ```
+  ENABLE_FFTW ?= false
+  ```
+
+- Or keep the Makefile as is, and enable it only for a single build:
+  ```
+  make ENABLE_FFTW=true
+  ```
+
+Examples that use FFTW are available under `examples/fftw` (double precision) and `examples/fftwf` (single precision).
 
 
 ### Using Visual Studio Code:
@@ -124,6 +224,17 @@
 
 The MacOS tends to block the file: "libglfw.3.dylib" which is crucial for running the OpenGL Engine. 
 To remove the block, open the MacOS "Settings", go to "Privacy & Security", scroll down until you find the "libglfw.3.dylib" and choose to enable permission for it.
+
+
+## Windows known issue with "Conda" (Anaconda / Miniconda):
+
+Make sure that `Conda` is not active in the CMD/Terminal when running the OpenGL Engine (the prompt should not start with `(base)` or with another environment name). \
+An active `Conda` environment places its own older copies of the C++ runtime files (such as `libstdc++-6.dll`) before the ones of the MinGW compilers, which can cause the program to exit immediately without showing any window or error message.
+
+To deactivate `Conda`, run the following command on the CMD/Terminal until the environment name disappears from the prompt:
+```
+conda deactivate
+```
 
 
 ## Useful guides for building the OpenGL Engine:
@@ -163,3 +274,7 @@ To remove the block, open the MacOS "Settings", go to "Privacy & Security", scro
 
 - glm: \
   https://github.com/g-truc/glm/releases/tag/1.0.1
+
+- fftw: \
+  https://www.fftw.org/download.html \
+  **Note:** FFTW is licensed under the GNU GPL (v2 or later), so a program that is distributed linked with FFTW must follow the GPL terms.

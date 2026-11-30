@@ -1,12 +1,12 @@
 #include <Camera.h>
 
-void Camera::SetOrthographic(float near, float far)
+void Camera::SetOrthographic(float nearPlane, float farPlane)
 {
-    m_Near = near;
-    m_Far = far;
+    m_Near = nearPlane;
+    m_Far = farPlane;
 
     // Rest Projection and View matrices
-    m_Projection = glm::ortho(m_Left, m_Right, m_Bottom, m_Top, near, far);
+    m_Projection = glm::ortho(m_Left, m_Right, m_Bottom, m_Top, nearPlane, farPlane);
     m_View = glm::lookAt(m_Position, m_Position + m_Orientation, m_Up);
 }
 
@@ -44,7 +44,7 @@ void KeyCallback(GLFWwindow* window, int key, int scanCode, int action, int mods
     }
 }
 
-void MouseButtonCallback(GLFWwindow* window, double currMouseX, double currMouseY)
+void MouseButtonCallback(GLFWwindow* window, int button, int action, int mods)
 {
     if (glfwGetMouseButton(window, GLFW_MOUSE_BUTTON_LEFT) == GLFW_PRESS)
     {
@@ -60,7 +60,7 @@ void CursorPosCallback(GLFWwindow* window, double currMouseX, double currMouseY)
 {
     Camera* camera = (Camera*) glfwGetWindowUserPointer(window);
     if (!camera) {
-        std::cout << "Warning: Camera wasn't set as the Window User Pointer! KeyCallback is skipped" << std::endl;
+        std::cout << "Warning: Camera wasn't set as the Window User Pointer! CursorPosCallback is skipped" << std::endl;
         return;
     }
 
@@ -95,15 +95,17 @@ void Camera::EnableInputs(GLFWwindow* window)
     // Set camera as the user pointer for the window
     glfwSetWindowUserPointer(window, this);
 
+    // Callbacks are passed without casts, so the compiler checks they match the signatures GLFW expects
+
     // Handle key inputs
-    glfwSetKeyCallback(window, (void(*)(GLFWwindow *, int, int, int, int)) KeyCallback);
+    glfwSetKeyCallback(window, KeyCallback);
 
     // Handle cursor buttons
-    glfwSetMouseButtonCallback(window, (void(*)(GLFWwindow *, int, int, int)) MouseButtonCallback);
+    glfwSetMouseButtonCallback(window, MouseButtonCallback);
 
     // Handle cursor position and inputs on motion
-    glfwSetCursorPosCallback(window , (void(*)(GLFWwindow *, double, double)) CursorPosCallback);
+    glfwSetCursorPosCallback(window, CursorPosCallback);
 
     // Handle scroll inputs
-    glfwSetScrollCallback(window, (void(*)(GLFWwindow *, double, double)) ScrollCallback);
+    glfwSetScrollCallback(window, ScrollCallback);
 }
